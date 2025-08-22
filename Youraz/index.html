@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion Staff - Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fas fa-users"></i>
+            <span>Gestion Staff</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#dashboard" class="nav-link active"><i class="fas fa-home"></i> Accueil</a></li>
+            <li><a href="#staff" class="nav-link"><i class="fas fa-user-tie"></i> Staff</a></li>
+            <li><a href="#absences" class="nav-link"><i class="fas fa-calendar-times"></i> Absences</a></li>
+            <li><a href="#converter" class="nav-link"><i class="fas fa-exchange-alt"></i> Convertisseur</a></li>
+            <li><a href="#admin" class="nav-link"><i class="fas fa-shield-alt"></i> Admin</a></li>
+        </ul>
+        <div class="user-menu">
+            <span class="username" id="current-user">Admin</span>
+            <button class="btn btn-secondary logout-btn" id="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+            <div class="dashboard-header">
+                <h1>Dashboard</h1>
+                <p>Bienvenue dans votre système de gestion du staff</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-staff">0</h3>
+                        <p>Membres du staff</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="present-staff">0</h3>
+                        <p>Présents aujourd'hui</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-times"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="absent-staff">0</h3>
+                        <p>Absents aujourd'hui</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-absences">0</h3>
+                        <p>Absences ce mois</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-activity">
+                <h2>Activité récente</h2>
+                <div id="recent-list">
+                    <p class="no-data">Aucune activité récente</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Staff Management Section -->
+        <section id="staff" class="content-section">
+            <div class="section-header">
+                <h1>Gestion du Staff</h1>
+                <button class="btn btn-primary" id="add-staff-btn">
+                    <i class="fas fa-plus"></i> Ajouter un membre
+                </button>
+            </div>
+
+            <div class="staff-grid" id="staff-grid">
+                <!-- Staff cards will be dynamically generated -->
+            </div>
+        </section>
+
+        <!-- Absences Section -->
+        <section id="absences" class="content-section">
+            <div class="section-header">
+                <h1>Gestion des Absences</h1>
+                <button class="btn btn-primary" id="add-absence-btn">
+                    <i class="fas fa-plus"></i> Déclarer une absence
+                </button>
+            </div>
+
+            <div class="absences-filters">
+                <select id="filter-member">
+                    <option value="">Tous les membres</option>
+                </select>
+                <select id="filter-status">
+                    <option value="">Tous les statuts</option>
+                    <option value="en-cours">En cours</option>
+                    <option value="terminee">Terminée</option>
+                    <option value="prevue">Prévue</option>
+                </select>
+                <input type="month" id="filter-month" />
+            </div>
+
+            <div class="absences-list" id="absences-list">
+                <!-- Absences will be dynamically generated -->
+            </div>
+        </section>
+
+        <!-- Converter Section -->
+        <section id="converter" class="content-section">
+            <div class="section-header">
+                <h1>Convertisseur de P2c</h1>
+                <p>Calcul de remise et montant à rendre</p>
+            </div>
+
+            <div class="converter-grid">
+                <!-- Carte de gauche : Entrée et Calcul -->
+                <div class="converter-input-card">
+                    <div class="input-section">
+                        <div class="form-group">
+                            <label for="original-amount">Montant original (€):</label>
+                            <input type="number" id="original-amount" placeholder="Ex: 100.00" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="p2c-percentage">Pourcentage de P2c (%):</label>
+                            <input type="number" id="p2c-percentage" placeholder="Ex: 20" min="0" max="100">
+                        </div>
+                        <button class="btn btn-primary calculate-btn" id="calculate-p2c">
+                            <i class="fas fa-calculator"></i> Calculer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Carte de droite : Résultat -->
+                <div class="converter-result-card">
+                    <h3>Résultat</h3>
+                    <div class="result-item">
+                        <span class="result-label">Montant de la remise:</span>
+                        <span class="result-value" id="discount-amount">0.00 €</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Montant à rendre au client:</span>
+                        <span class="result-value" id="refund-amount">0.00 €</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Section -->
+        <section id="admin" class="content-section">
+            <div class="section-header">
+                <h1>Administration</h1>
+                <button class="btn btn-primary" id="add-user-btn">
+                    <i class="fas fa-plus"></i> Ajouter un utilisateur
+                </button>
+            </div>
+
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-users">0</h3>
+                        <p>Utilisateurs totaux</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="active-users">0</h3>
+                        <p>Utilisateurs actifs</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-eye"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-connections">0</h3>
+                        <p>Connexions totales</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="users-list">
+                <h2>Gestion des utilisateurs</h2>
+                <div class="users-grid" id="users-grid">
+                    <!-- Les utilisateurs seront générés dynamiquement -->
+                </div>
+            </div>
+
+            <div class="connection-logs">
+                <h2>Historique des connexions</h2>
+                <div class="logs-table" id="logs-table">
+                    <!-- Les logs seront générés dynamiquement -->
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add User Modal -->
+    <div class="modal" id="user-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="user-modal-title">Ajouter un utilisateur</h2>
+                <button class="close-btn" id="close-user-modal">&times;</button>
+            </div>
+            <form id="user-form">
+                <div class="form-group">
+                    <label for="user-username">Nom d'utilisateur</label>
+                    <input type="text" id="user-username" required>
+                </div>
+                <div class="form-group">
+                    <label for="user-password">Mot de passe</label>
+                    <input type="password" id="user-password" required>
+                </div>
+                <div class="form-group">
+                        <label for="user-role">Rôle</label>
+                        <select id="user-role" required>
+                            <option value="">Sélectionner un rôle</option>
+                            <option value="Staff">Staff</option>
+                            <option value="Admin">Admin</option>
+                            <option value="Super Admin">Super Admin</option>
+                        </select>
+                    </div>
+                <div class="form-group">
+                    <label for="user-email">Email</label>
+                    <input type="email" id="user-email">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-user">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Staff Modal -->
+    <div class="modal" id="staff-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="staff-modal-title">Ajouter un membre</h2>
+                <button class="close-btn" id="close-staff-modal">&times;</button>
+            </div>
+            <form id="staff-form">
+                <div class="form-group">
+                    <label for="staff-name">Nom complet</label>
+                    <input type="text" id="staff-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="staff-position">Poste</label>
+                    <input type="text" id="staff-position" required>
+                </div>
+                <div class="form-group">
+                    <label for="staff-role">Rôle</label>
+                    <select id="staff-role" required>
+                        <option value="">Sélectionner un rôle</option>
+                        <option value="Pillier">Pillier</option>
+                        <option value="Major">Major</option>
+                        <option value="Governor">Governor</option>
+                        <option value="Overseer">Overseer</option>
+                        <option value="Admin">Admin</option>
+                        <option value="Prodigy">Prodigy</option>
+                        <option value="Owner">Owner</option>
+                        <option value="YGTG">YGTG</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-staff">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Absence Modal -->
+    <div class="modal" id="absence-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Déclarer une absence</h2>
+                <button class="close-btn" id="close-absence-modal">&times;</button>
+            </div>
+            <form id="absence-form">
+                <div class="form-group">
+                    <label for="absence-member">Membre du staff</label>
+                    <select id="absence-member" required>
+                        <option value="">Sélectionner un membre</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="absence-type">Type d'absence</label>
+                    <select id="absence-type" required>
+                        <option value="conges">Congés</option>
+                        <option value="maladie">Maladie</option>
+                        <option value="formation">Formation</option>
+                        <option value="personnel">Personnel</option>
+                        <option value="autre">Autre</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="absence-start">Date de début</label>
+                    <input type="date" id="absence-start" required>
+                </div>
+                <div class="form-group">
+                    <label for="absence-end">Date de fin</label>
+                    <input type="date" id="absence-end" required>
+                </div>
+                <div class="form-group">
+                    <label for="absence-reason">Motif (optionnel)</label>
+                    <textarea id="absence-reason" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-absence">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
